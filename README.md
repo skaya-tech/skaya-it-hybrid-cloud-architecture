@@ -46,54 +46,56 @@ In diesem Projekt geht es nicht um reines Klicken im Portal, sondern um praktisc
 Das Diagramm zeigt, wie das lokale Netzwerk, Azure, Microsoft 365 und Intune miteinander verbunden sind:
 
 ```mermaid
-flowchart TB
-    subgraph OnPrem["Lokale Umgebung (Düsseldorf HQ · Köln)"]
-        AD["Windows Server AD DS<br/>skaya-it.local · DUS-DC01<br/>GPOs & lokales DNS"]
-        IDFIX["Microsoft IdFix<br/>Prüfung von UPN & Attributen"]
-        SYNC["Microsoft Entra Connect Sync<br/>PHS / PTA & Password Writeback"]
-        AD --> IDFIX --> SYNC
+flowchart LR
+    subgraph ONPREM["Lokale Umgebung (DUS & CGN)"]
+        AD["Windows Server AD DS<br/>skaya-it.local · DUS-DC01<br/>IdFix & Entra Connect Sync"]
     end
 
-    subgraph LayerMS102["Ebene 2: Hybrid Identity, M365 & Sicherheit (MS-102)"]
-        ENTRA["Microsoft Entra ID<br/>Tenant: skaya-it.de<br/>Benutzer, B2B-Gäste & Gruppen"]
-        CA_PIM["Zugriffsschutz (Zero-Trust)<br/>Conditional Access MFA · Smart Lockout<br/>PIM (Global / Helpdesk / Intune)"]
-        DEF["Defender XDR & Purview<br/>Safe Links · Safe Attachments<br/>eDiscovery-Alarme · Phishing-Test"]
-        MAIL["Exchange Online & DNS<br/>TXT · MX · SPF · Autodiscover<br/>Message Trace & NDR-Prüfung"]
-        ENTRA --- CA_PIM
-        ENTRA --> DEF
-        ENTRA --> MAIL
+    subgraph HUB["Zentrale Identität"]
+        ENTRA["Microsoft Entra ID<br/>Tenant: skaya-it.de<br/>Benutzer · B2B · Gruppen"]
     end
 
-    subgraph LayerAZ104["Ebene 1: Azure-Infrastruktur · germanywestcentral (AZ-104)"]
-        GOV["Governance & Kostenkontrolle<br/>Management Groups · Custom RBAC<br/>Azure Policy Kostenstelle · Locks"]
-        subgraph NET["Hub-and-Spoke-Netzwerk"]
-            HUB["VNet Düsseldorf HQ<br/>10.10.0.0/16 · Core & DMZ/UDR<br/>ASG / NSG · Private DNS"]
-            SPOKE["VNet Köln Niederlassung<br/>10.20.0.0/16 · Filiale & Apps"]
-            HUB <-->|"VNet Peering"| SPOKE
-        end
-        WORKLOAD["Server, Apps & Lastverteilung<br/>Bicep IaC · Load Balancer L4 · App Gateway L7<br/>VMSS Autoscale · Web App Slots · Container Apps"]
-        DATA["Datenschutz, Backup & Monitoring<br/>180 Tage GoBD WORM Blob · Service Endpoints<br/>Azure Backup & Site Recovery · Monitor KQL"]
-        GOV --> NET
-        NET --> WORKLOAD
-        WORKLOAD --> DATA
+    subgraph AZ104["Ebene 1: Azure · Frankfurt (AZ-104)"]
+        GOV["Governance & Netzwerk<br/>Custom RBAC · Policy · Locks<br/>VNet DUS ↔ CGN · NSG · DNS"]
+        WORK["IaC, Daten & Monitoring<br/>Bicep · LB/AppGW · VMSS<br/>180d GoBD WORM · DR · KQL"]
+        GOV --> WORK
     end
 
-    subgraph LayerMD102["Ebene 3: Endgeräte & Modern Workplace (MD-102)"]
-        INTUNE["Microsoft Intune (MDM & MAM)<br/>Auto-Enrollment · GPO Analytics<br/>Gerätelimits & Plattformregeln"]
-        WIN["Firmen-Geräte (Windows 11)<br/>Entra Join / Hybrid Join · Autopilot<br/>BitLocker · Defender Tamper Protection"]
-        MOB["Private Geräte / BYOD (iOS & iPadOS)<br/>Entra Registered · Outlook App Protection<br/>Kein Copy/Paste & kein iCloud-Backup"]
-        COMP["Compliance-Richtlinie<br/>OS-Version & Antivirus-Prüfung"]
-        INTUNE --> WIN
-        INTUNE --> MOB
-        WIN --> COMP
+    subgraph MS102["Ebene 2: M365 & Sicherheit (MS-102)"]
+        CA["Zero-Trust & PIM<br/>Conditional Access MFA<br/>Smart Lockout · 3-Stufen-PIM"]
+        DEF["Defender XDR & Mail<br/>Safe Links & Attachments<br/>Purview · Custom DNS"]
+        CA --> DEF
     end
 
-    SYNC ==> ENTRA
+    subgraph MD102["Ebene 3: Modern Workplace (MD-102)"]
+        INTUNE["Microsoft Intune (MDM/MAM)<br/>Auto-Enrollment · Limits<br/>GPO Analytics (GPO → MDM)"]
+        DEV["Windows 11 & BYOD iOS<br/>Autopilot · BitLocker<br/>Compliance & Outlook MAM"]
+        INTUNE --> DEV
+    end
+
+    AD ==> ENTRA
     ENTRA ==> GOV
+    ENTRA ==> CA
     ENTRA ==> INTUNE
-    COMP -.->|"Nur sichere Geräte erhalten Zugriff"| CA_PIM
-```
 
+    classDef onprem fill:#f3f4f6,stroke:#6b7280,color:#1f2328,stroke-width:1.5px;
+    classDef hub fill:#ede9fe,stroke:#6d28d9,color:#1f2328,stroke-width:2px;
+    classDef az fill:#eff6ff,stroke:#0078d4,color:#1f2328,stroke-width:1.5px;
+    classDef ms fill:#fff7ed,stroke:#d83b01,color:#1f2328,stroke-width:1.5px;
+    classDef md fill:#ecfeff,stroke:#0284c7,color:#1f2328,stroke-width:1.5px;
+
+    class AD onprem;
+    class ENTRA hub;
+    class GOV,WORK az;
+    class CA,DEF ms;
+    class INTUNE,DEV md;
+
+    style ONPREM fill:none,stroke:#9ca3af,stroke-dasharray:4 4;
+    style HUB fill:none,stroke:#7c3aed,stroke-dasharray:4 4;
+    style AZ104 fill:none,stroke:#0078d4,stroke-dasharray:4 4;
+    style MS102 fill:none,stroke:#d83b01,stroke-dasharray:4 4;
+    style MD102 fill:none,stroke:#0284c7,stroke-dasharray:4 4;
+```
 ---
 
 ## 4. Ordnerstruktur und aktueller Stand
