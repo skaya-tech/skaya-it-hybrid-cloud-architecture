@@ -6,8 +6,8 @@
 ![Automation](https://img.shields.io/badge/Automation-Bicep%20%7C%20PowerShell%20%7C%20KQL-2EA44F?style=flat-square)
 ![Compliance](https://img.shields.io/badge/Fokus-DSGVO%20%7C%20GoBD%20%7C%20Zero--Trust-5C2D91?style=flat-square)
 
-> **Capstone- und Praxisprojekt** im Rahmen des Programms *Kiron „Skill IT Up“ (IT Operations & AI Support Specialist)*  
-> **Erstellt von:** S. Kaya (`@skaya-tech`) · **Rolle im Projekt:** Cloud- & M365-Infrastrukturarchitekt
+> **Architektur- & Praxisprojekt** im Rahmen des Programms *Kiron „Skill IT Up“ (IT, Cloud Security & AI Governance)*<br>
+> **Erstellt von:** S. Kaya ([`@skaya-tech`](https://github.com)) · **Rolle im Projekt:** IT-Security & Cloud/IAM-Architekt
 
 ---
 
