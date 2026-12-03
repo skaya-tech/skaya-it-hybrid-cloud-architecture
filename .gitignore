@@ -1,0 +1,7 @@
+.env
+*.log
+*.pfx
+*.cer
+secrets/
+.DS_Store
+Thumbs.db
