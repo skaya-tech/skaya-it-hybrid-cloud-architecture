@@ -1,0 +1,51 @@
+{
+  "properties": {
+    "displayName": "SKAYA - Inherit Cost Center tag from resource group if missing",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "description": "Vererbt ein fehlendes Tag automatisch von der übergeordneten Ressourcengruppe mithilfe einer Managed Identity (Modify + Remediation).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Tags"
+    },
+    "parameters": {
+      "tagName": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Tag Name",
+          "description": "Name des zu vererbenden Tags (z. B. Cost Center)"
+        },
+        "defaultValue": "Cost Center"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "[concat('tags[', parameters('tagName'), ']')]",
+            "exists": "false"
+          },
+          {
+            "value": "[resourceGroup().tags[parameters('tagName')]]",
+            "notEquals": ""
+          }
+        ]
+      },
+      "then": {
+        "effect": "modify",
+        "details": {
+          "roleDefinitionIds": [
+            "/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c"
+          ],
+          "operations": [
+            {
+              "operation": "add",
+              "field": "[concat('tags[', parameters('tagName'), ']')]",
+              "value": "[resourceGroup().tags[parameters('tagName')]]"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

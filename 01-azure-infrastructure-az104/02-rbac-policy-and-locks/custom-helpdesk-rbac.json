@@ -1,0 +1,18 @@
+{
+  "Name": "SKAYA Custom Support Request",
+  "IsCustom": true,
+  "Description": "Benutzerdefinierte Contributor-Rolle für den SKAYA-IT Helpdesk zur Erstellung von Support-Tickets ohne Berechtigung zur Registrierung von Resource Providern (Least Privilege).",
+  "Actions": [
+    "Microsoft.Authorization/*/read",
+    "Microsoft.Resources/subscriptions/resourceGroups/read",
+    "Microsoft.Support/*"
+  ],
+  "NotActions": [
+    "Microsoft.Support/register/action"
+  ],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/<SUBSCRIPTION_ID>"
+  ]
+}

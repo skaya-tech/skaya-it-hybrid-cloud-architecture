@@ -1,0 +1,41 @@
+{
+  "properties": {
+    "displayName": "SKAYA - Require Cost Center tag and its value on resources",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "description": "Erzwingt das Vorhandensein eines bestimmten Tags und seines Werts auf allen indizierten Azure-Ressourcen (Pre-Deployment Deny).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Tags"
+    },
+    "parameters": {
+      "tagName": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Tag Name",
+          "description": "Name des erforderlichen Tags (z. B. Cost Center)"
+        },
+        "defaultValue": "Cost Center"
+      },
+      "tagValue": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Tag Value",
+          "description": "Erforderlicher Wert für das Tag (z. B. 000)"
+        },
+        "defaultValue": "000"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "not": {
+          "field": "[concat('tags[', parameters('tagName'), ']')]",
+          "equals": "[parameters('tagValue')]"
+        }
+      },
+      "then": {
+        "effect": "deny"
+      }
+    }
+  }
+}
