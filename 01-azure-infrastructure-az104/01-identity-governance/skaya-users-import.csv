@@ -1,7 +1,6 @@
 DisplayName,UserPrincipalName,MailNickname,Department,JobTitle,City,UsageLocation,AccountEnabled
-Lukas Weber,lukas.weber@skaya-it.de,lukas.weber,IT,Senior Cloud & Infrastructure Engineer,Duesseldorf,DE,true
+Lukas Weber,lukas.weber@skaya-it.de,lukas.weber,IT,Senior Cloud Administrator,Duesseldorf,DE,true
+Maximilian Koch,maximilian.koch@skaya-it.de,maximilian.koch,IT,IT Systems Administrator,Koeln,DE,true
 Hannah Becker,hannah.becker@skaya-it.de,hannah.becker,IT,IT Helpdesk Specialist,Duesseldorf,DE,true
-Maximilian Koch,maximilian.koch@skaya-it.de,maximilian.koch,IT,System Administrator,Koeln,DE,true
-Sophie Wagner,sophie.wagner@skaya-it.de,sophie.wagner,Security,Information Security & Compliance Officer,Duesseldorf,DE,true
-Jonas Richter,jonas.richter@skaya-it.de,jonas.richter,Finance,Controller,Duesseldorf,DE,true
-Elena Hoffmann,elena.hoffmann@skaya-it.de,elena.hoffmann,Sales,Account Manager,Koeln,DE,true
+Julia Hoffmann,julia.hoffmann@skaya-it.de,julia.hoffmann,Finance,Financial Controller,Duesseldorf,DE,true
+Tobias Wagner,tobias.wagner@skaya-it.de,tobias.wagner,Operations,Operations Manager,Koeln,DE,true
