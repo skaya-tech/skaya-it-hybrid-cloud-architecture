@@ -1,4 +1,4 @@
-# SKAYA-IT GmbH – Hybrid Cloud & Modern Workplace (Referenzprojekt)
+# SKAYA-IT GmbH – Hybrid Cloud, IT-Sicherheit & Modern Workplace
 
 ![Azure AZ-104](https://img.shields.io/badge/Azure-AZ--104-0078D4?style=flat-square&logo=microsoftazure)
 ![Microsoft 365 MS-102](https://img.shields.io/badge/Microsoft%20365-MS--102-D83B01?style=flat-square&logo=microsoft)
@@ -6,70 +6,70 @@
 ![Automation](https://img.shields.io/badge/Automation-Bicep%20%7C%20PowerShell%20%7C%20KQL-2EA44F?style=flat-square)
 ![Compliance](https://img.shields.io/badge/Fokus-DSGVO%20%7C%20GoBD%20%7C%20Zero--Trust-5C2D91?style=flat-square)
 
-> **Architektur- & Praxisprojekt** im Rahmen des Programms *Kiron „Skill IT Up“ (IT, Cloud Security & AI Governance)*<br>
-> **Erstellt von:** S. Kaya ([`@skaya-tech`](https://github.com)) · **Rolle im Projekt:** IT-Security & Cloud/IAM-Architekt
+> **Simuliertes Praxis- & Architekturprojekt** im Rahmen von *Kiron „Skill IT Up“ (IT, Cloud Security & AI Governance)*<br>
+> **Erstellt von:** S. Kaya ([`@skaya-tech`](https://github.com/skaya-tech)) · **Projektfokus:** Cloud, Microsoft 365 & IT-Sicherheit<br>
+> **Projektstatus:** Aktiv im Aufbau (Phase 1: Azure-Infrastruktur & Governance). Bereits fertige Module sind direkt verlinkt; weitere Module folgen schrittweise.
 
 ---
 
-## 1. Über das Projekt und das Modellunternehmen
+## 1. Über das Projekt (In 2 Minuten erklärt)
 
-Die **SKAYA-IT GmbH** ist ein **fiktives Modellunternehmen**. Ich habe dieses Szenario selbst entworfen, um die Inhalte aus **AZ-104 (Azure)**, **MS-102 (Microsoft 365)** und **MD-102 (Intune / Endpoint Management)** zusammenhängend in der Praxis umzusetzen – anstatt nur einzelne, getrennte Laborübungen zu machen.
+Die **SKAYA-IT GmbH** ist ein **fiktives Modellunternehmen**. Ich habe dieses Szenario entworfen, um die Themen aus **AZ-104 (Azure)**, **MS-102 (Microsoft 365)** und **MD-102 (Intune)** nicht nur in einzelnen Übungen, sondern als zusammenhängende Unternehmens-IT umzusetzen.
 
-Das Modellunternehmen ist ein mittelständisches IT-Systemhaus mit **85 Mitarbeitenden** an zwei Standorten in Nordrhein-Westfalen:
+**Das Problem im IT-Alltag:**  
+In vielen mittelständischen Firmen wachsen lokale Server und Cloud-Dienste getrennt voneinander. Dadurch entstehen typische Risiken: unklare Cloud-Kosten, zu viele dauerhafte Admin-Rechte, manuelle Laptop-Installationen sowie fehlender Schutz gegen Phishing und Datenverlust.
+
+**Meine Lösung:**  
+Ich plane und baue eine klare, automatisierte IT-Struktur für **85 Mitarbeitende** an zwei Standorten in NRW – mit Fokus auf **Zero-Trust**, **DSGVO**, **GoBD** und verständlicher Dokumentation für den IT-Betrieb.
 
 | Standort | Mitarbeitende | Teams / Abteilungen | Aufgaben & Technik |
 | :--- | :---: | :--- | :--- |
-| **Düsseldorf (Hauptsitz)** | 55 | Geschäftsführung, Cloud & IT-Betrieb, IT-Sicherheit, Finanzen & Personal | Lokales Active Directory (`skaya-it.local` / `DUS-DC01`), Azure Hub-Netzwerk (`10.10.0.0/16`), zentrale Dienste & GoBD-Archiv |
-| **Köln (Niederlassung)** | 30 | Vertrieb, 1st-/2nd-Level Helpdesk, Außendienst / Beratung | Azure Spoke-Netzwerk (`10.20.0.0/16`), Windows-11-Laptops, mobile iOS-/iPadOS-Geräte (Firma & BYOD) |
-
-**Ziel des Projekts:** Aufbau einer sicheren und gut dokumentierten Hybrid-Cloud-Umgebung für die Domain **`skaya-it.de`** in der Azure-Region **`germanywestcentral` (Frankfurt)**. Wichtige Anforderungen dabei sind **Zero-Trust**, **DSGVO**, **GoBD** und die Orientierung am **BSI IT-Grundschutz**.
+| **Düsseldorf (Hauptsitz)** | 55 | Geschäftsführung, IT-Betrieb, IT-Sicherheit, Finanzen & HR | Lokales Active Directory (`skaya-it.local`), Azure Hub-Netz (`10.10.0.0/16`), zentrale Dienste & GoBD-Archiv |
+| **Köln (Niederlassung)** | 30 | Vertrieb, 1st-/2nd-Level Helpdesk, Außendienst | Azure Spoke-Netz (`10.20.0.0/16`), Windows-11-Laptops, mobile iOS-/iPadOS-Geräte (Firma & BYOD) |
 
 ---
 
-## 2. Welche Probleme löst dieses Projekt?
+## 2. Die 5 Kernszenarien: Problem, Lösung & Status
 
-In diesem Projekt geht es nicht um reines Klicken im Portal, sondern um praktische Lösungen für sechs typische Probleme im IT-Alltag:
-
-| Nr. | Typisches Problem im IT-Alltag | Meine Lösung im Projekt (SKAYA-IT GmbH) | Bereich |
-| :---: | :--- | :--- | :---: |
-| **1** | **Einzelne Systeme ohne Zusammenhang:** Netzwerk, Benutzerkonten und Endgeräte werden oft getrennt geplant und passen später schlecht zusammen. | Azure-Infrastruktur, Hybrid-Identitäten, M365-Sicherheit und Intune-Geräteverwaltung arbeiten in einem gemeinsamen Konzept zusammen. | `AZ-104` · `MS-102` · `MD-102` |
-| **2** | **Fehler durch manuelle Klicks im Portal:** Wer Ressourcen und Benutzer immer per Hand anlegt, macht leichter Fehler und verliert viel Zeit. | Ich verwende wiederverwendbare Vorlagen (**Azure Bicep**, **ARM JSON**) sowie **PowerShell**- und **Azure-CLI**-Skripte. | `AZ-104` · `MS-102` |
-| **3** | **Zu viele dauerhafte Admin-Rechte:** Viele ständige Global Admins und unklare Gastzugänge sind ein großes Sicherheitsrisiko. | Strenge Rechtevergabe (*Least Privilege*) mit Custom RBAC (`NotActions`), B2B-Gästen, Conditional Access MFA und **PIM** (Admin-, Selbst- und Team-Freigabe). | `AZ-104` · `MS-102` |
-| **4** | **Sync-Fehler und veraltete GPOs:** Fehlerhafte AD-Daten stören den Cloud-Sync, und unverwaltete Geräte gefährden Firmendaten. | Prüfung mit **IdFix**, **Entra Connect Sync**, **Group Policy Analytics** (GPO zu Intune), **Compliance + Conditional Access**, **BitLocker** und **Windows Autopilot**. | `MS-102` · `MD-102` |
-| **5** | **Unklare Kosten und Compliance-Risiken:** Ohne feste Tags fehlen Kostenstellen; ohne Löschschutz können wichtige Daten verloren gehen. | Pflicht-Tags (`Kostenstelle`, `Standort`) per **Azure Policy** inkl. automatischer Korrektur, **Resource Locks**, **180-Tage WORM-Speicher** (GoBD), Backup/DR und **KQL-Alarme**. | `AZ-104` |
-| **6** | **Wissen hängt an einzelnen Personen:** Wenn Anleitungen fehlen, dauert die Einarbeitung neuer Kolleg:innen lange und Störungen sind schwer zu lösen. | Klare `README.md`-Dateien in jedem Modul, reine Prüfskripte (`Audit-*.ps1`) und einfache deutsche **Runbooks** für den Support. | `ITIL` · `Betrieb` |
+| Nr. | Bereich | Problem & Risiko | Umgesetzte / Geplante Lösung | Status & Ordner |
+| :---: | :--- | :--- | :--- | :--- |
+| **01** | **Azure-Regeln & Kosten** | Unklare Cloud-Kosten und zu weitreichende Rechte für den Helpdesk | Pflicht-Tag (`Cost Center: 000`) per Azure Policy (`Deny` & `Modify`), Löschsperren (`CanNotDelete`) und angepasste Helpdesk-Rolle per `NotActions` | **Online:**<br>[01-identity-governance](01-azure-infrastructure-az104/01-identity-governance/)<br>[02-rbac-policy-and-locks](01-azure-infrastructure-az104/02-rbac-policy-and-locks/) |
+| **02** | **IaC & Ausfallsicherheit** | Manuelle Einrichtung führt zu Fehlern; Server fallen bei hoher Last aus | Wiederverwendbare Bicep-Vorlagen (`managed-disk.bicep`), Verteilung auf Availability Zones und automatische Skalierung (VMSS) nach CPU-Last | **In Arbeit:**<br>`03-compute-and-iac` |
+| **03** | **Netzwerk, GoBD & Backup** | Offene Netze, Ransomware-Risiko und gesetzliche Aufbewahrungspflichten | Getrennte Netze (VNet/NSG), 180 Tage unveränderlicher Speicher (WORM), Notfall-Replikation (ASR) und KQL-Alarme | **Geplant:**<br>`04-network-and-gobd-resilience` |
+| **04** | **Hybrid-Identität, JML & PIM** | Alte Konten bleiben aktiv; zu viele dauerhafte Global Admins (8 statt 2–4) | Fester Ablauf für Eintritt/Wechsel/Austritt (JML), Zugriffs-Check für 35 fiktive Nutzer (Access Review), Smart Lockout und 3-stufiges PIM | **Geplant:**<br>`02-m365-identity-and-jml-ms102` |
+| **05** | **Bedrohungsschutz & Clients** | Phishing, unverschlüsselte Laptops und Datenabfluss auf Smartphones | Defender Safe Links/Attachments, Purview-Alarme, Windows Autopilot, BitLocker-PIN, Geräte-Compliance und iOS App-Schutz (MAM) | **Geplant:**<br>`03-endpoint-security-intune-md102` |
 
 ---
 
 ## 3. Architektur im Überblick
 
-Das Diagramm zeigt, wie das lokale Netzwerk, Azure, Microsoft 365 und Intune miteinander verbunden sind:
+Das Diagramm zeigt, wie das lokale Netzwerk, Microsoft Entra ID, Azure, Microsoft 365 und Intune zusammenarbeiten:
 
 ```mermaid
 flowchart LR
-    subgraph ONPREM["Lokale Umgebung (DUS & CGN)"]
-        AD["Windows Server AD DS<br/>skaya-it.local · DUS-DC01<br/>IdFix & Entra Connect Sync"]
+    subgraph ONPREM["Lokal (DUS & CGN)"]
+        AD["Windows Server AD DS<br/>skaya-it.local<br/>IdFix & Entra Connect"]
     end
 
     subgraph HUB["Zentrale Identität"]
         ENTRA["Microsoft Entra ID<br/>Tenant: skaya-it.de<br/>Benutzer · B2B · Gruppen"]
     end
 
-    subgraph AZ104["Ebene 1: Azure · Frankfurt (AZ-104)"]
-        GOV["Governance & Netzwerk<br/>Custom RBAC · Policy · Locks<br/>VNet DUS ↔ CGN · NSG · DNS"]
-        WORK["IaC, Daten & Monitoring<br/>Bicep · LB/AppGW · VMSS<br/>180d GoBD WORM · DR · KQL"]
+    subgraph AZ104["Ebene 1: Azure (AZ-104)"]
+        GOV["Governance & Netzwerk<br/>Custom RBAC · Policy · Locks<br/>VNet DUS ↔ CGN · NSG"]
+        WORK["IaC, Daten & Monitoring<br/>Bicep · VMSS Autoscale<br/>180d WORM · Backup · KQL"]
         GOV --> WORK
     end
 
     subgraph MS102["Ebene 2: M365 & Sicherheit (MS-102)"]
-        CA["Zero-Trust & PIM<br/>Conditional Access MFA<br/>Smart Lockout · 3-Stufen-PIM"]
-        DEF["Defender XDR & Mail<br/>Safe Links & Attachments<br/>Purview · Custom DNS"]
+        CA["Zero-Trust, JML & PIM<br/>Access Review · CA MFA<br/>Smart Lockout · 3-Stufen-PIM"]
+        DEF["Defender XDR & Purview<br/>Safe Links & Attachments<br/>Audit-Alarme · Custom DNS"]
         CA --> DEF
     end
 
-    subgraph MD102["Ebene 3: Modern Workplace (MD-102)"]
+    subgraph MD102["Ebene 3: Endgeräte (MD-102)"]
         INTUNE["Microsoft Intune (MDM/MAM)<br/>Auto-Enrollment · Limits<br/>GPO Analytics (GPO → MDM)"]
-        DEV["Windows 11 & BYOD iOS<br/>Autopilot · BitLocker<br/>Compliance & Outlook MAM"]
+        DEV["Windows 11 & BYOD iOS<br/>Autopilot · BitLocker PIN<br/>Compliance & Outlook MAM"]
         INTUNE --> DEV
     end
 
@@ -96,38 +96,35 @@ flowchart LR
     style MS102 fill:none,stroke:#d83b01,stroke-dasharray:4 4;
     style MD102 fill:none,stroke:#0284c7,stroke-dasharray:4 4;
 ```
----
-
-## 4. Ordnerstruktur und aktueller Stand
-
-Die Ordner sind nach technischen Ebenen sortiert (`Azure` → `M365 & Identität` → `Endgeräte` → `Dokumentation`). Die Umsetzung erfolgt schrittweise in drei Sprints:
-
-| Ordner | Zertifizierung | Inhalte | Status |
-| :--- | :---: | :--- | :---: |
-| [`01-azure-infrastructure-az104/`](./01-azure-infrastructure-az104/) | **AZ-104** | **01** Entra-Grundlagen (`✅`) · **02** Custom RBAC, Policy & Locks (`🔄`) · **03** Bicep & Compute · **04** Netzwerk, Peering & LB/AppGW · **05** WORM-Speicher, Backup/DR & KQL | 🔄 In Arbeit (Sprint 1) |
-| [`02-hybrid-identity-and-m365-ms102/`](./02-hybrid-identity-and-m365-ms102/) | **MS-102** | Custom DNS & Mail-Analyse · IdFix & Entra Connect Sync · Conditional Access, Smart Lockout & PIM · Defender XDR & Purview | 📋 Geplant (Sprint 3) |
-| [`03-modern-workplace-intune-md102/`](./03-modern-workplace-intune-md102/) | **MD-102** | Entra/Hybrid Join (`dsregcmd`) & Enrollment · GPO-Migration (Analytics) · Compliance + CA, BitLocker & iOS MAM · Windows Autopilot | 📋 Geplant (Sprint 2) |
-| [`docs/`](./docs/) | **Betrieb** | `ARCHITECTURE-OVERVIEW-DE.md` · `PROBLEM-SOLUTION-MATRIX.md` · `RUNBOOKS-DE.md` · `CAPSTONE-PRESENTATION-OUTLINE.md` | 📋 Laufend |
-
-### Bereits fertige Module
-* **[`01-azure-infrastructure-az104/01-identity-governance/`](./01-azure-infrastructure-az104/01-identity-governance/):** PowerShell-Skripte mit Microsoft Graph für neue IT-Admin-Konten (Düsseldorf & Köln), B2B-Gäste, statische und dynamische Sicherheitsgruppen sowie ein separates Prüfskript (nur Lesezugriff).
 
 ---
 
-## 5. Verwendete Technologien
+## 4. Aktuell verfügbare Nachweise (Direkteinstieg)
 
-* **Azure & Automatisierung:** Microsoft Azure, Azure Bicep, ARM-Vorlagen (JSON), Azure CLI, Azure PowerShell
-* **Identität & Sicherheit:** Microsoft Entra ID, Microsoft Graph PowerShell, Entra Connect Sync, IdFix, PIM, Conditional Access, Microsoft Defender XDR, Microsoft Purview
-* **Endgeräte & Modern Workplace:** Microsoft Intune (MDM/MAM), Group Policy Analytics, Windows Autopilot, BitLocker, Windows 11, Windows Server AD DS
-* **Monitoring & Datensicherung:** Azure Monitor, Log Analytics (KQL), Network Watcher, Azure Backup, Azure Site Recovery, Immutable Blob Storage (WORM)
+* **[`01-azure-infrastructure-az104/01-identity-governance/`](01-azure-infrastructure-az104/01-identity-governance/):**  
+  Automatisierte Benutzeranlage per CSV-Import (`New-SkayaEntraIdentities.ps1`), B2B-Gastzugang, Sicherheitsgruppen sowie ein separates Prüfskript (`Get-SkayaEntraAudit.ps1`) mit reinem Lesezugriff.
+* **[`01-azure-infrastructure-az104/02-rbac-policy-and-locks/`](01-azure-infrastructure-az104/02-rbac-policy-and-locks/):**  
+  Benutzerdefinierte Helpdesk-Rolle (`custom-helpdesk-rbac.json` mit `NotActions`), Azure Policies für das Pflicht-Tag `Cost Center: 000` (`Deny` & `Modify`), Löschsperren (`Set-SkayaResourceLocks.ps1`) und Activity-Log-Nachweise.
+* **Nächste geplante Erweiterungen:**  
+  `03-compute-and-iac` (Bicep & VMSS), `04-network-and-gobd-resilience` (VNet, WORM & Backup), `02-m365-identity-and-jml-ms102` (JML, Access Review & PIM), `03-endpoint-security-intune-md102` (Autopilot & BitLocker) sowie die deutschen Betriebshandbücher im Ordner `docs/`.
 
 ---
 
-## 6. Wichtige Hinweise (Modellunternehmen, Sicherheit & Lizenz)
+## 5. Lab- vs. Produktionsumgebung (Transparenz)
 
-* **Hinweis zum Modellunternehmen:** Die **SKAYA-IT GmbH** sowie alle genannten Personen, Standorte und E-Mail-Adressen sind frei erfunden. Das Unternehmen dient ausschließlich als realistisches Lern-, Demonstrations- und Portfolioprojekt. Es besteht keine Verbindung zu einer realen Firma.
-* **Keine sensiblen Daten:** In diesem Repository sind keine echten Passwörter, Tenant-IDs, Abonnement-IDs oder persönlichen Daten gespeichert. Alle Skripte arbeiten mit Parametern und bereinigten Beispielausgaben.
-* **Klare Trennung der Rechte:** Skripte für Änderungen (`New-*.ps1` / `Set-*.ps1`) sind bewusst von reinen Prüfskripten (`Audit-*.ps1`) getrennt (*Least Privilege*).
+Testumgebungen haben technische Grenzen. Deshalb dokumentiere ich in den Modulen klar, was im echten Betrieb der SKAYA-IT GmbH anders umgesetzt würde:
+
+* **Azure-Region (DSGVO):** Wegen Kontingenten in der Lab-Umgebung werden Ressourcen teilweise in `East US` bereitgestellt. Im produktiven Betrieb liegen alle Dienste DSGVO-konform in Deutschland (`germanywestcentral` / Frankfurt).
+* **MFA ohne Ausnahmen:** Für schnelle Testläufe können kleine Pilotgruppen zeitweise von der MFA-Pflicht ausgenommen sein. Produktiv gilt MFA für alle Konten (abgesichert durch zwei geschützte Notfallkonten / Break-Glass).
+* **Speicher & Redundanz:** Im Lab kommen aus Kostengründen günstige `LRS`-Datenträger zum Einsatz. Für wichtige Produktionsserver in Düsseldorf wird zonenredundanter Speicher (`ZRS`) verwendet.
+
+---
+
+## 6. Wichtige Hinweise (Sicherheit & Lizenz)
+
+* **Fiktives Modellunternehmen:** Die **SKAYA-IT GmbH** sowie alle genannten Personen und E-Mail-Adressen sind frei erfunden. Es besteht keine Verbindung zu einem realen Unternehmen.
+* **Keine sensiblen Daten:** Im Repository sind keine echten Passwörter, Tenant-IDs, Abonnement-IDs oder persönlichen Daten gespeichert. Alle Skripte nutzen Parameter und bereinigte Beispielausgaben.
+* **Trennung der Rechte (*Least Privilege*):** Skripte für Änderungen (`New-*.ps1` / `Set-*.ps1`) sind bewusst von reinen Prüfskripten (`Get-*Audit.ps1`) getrennt.
 * **Lizenz:** Dieses Projekt steht unter der [MIT-Lizenz](./LICENSE).
 
 ---
