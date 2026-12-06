@@ -21,11 +21,16 @@
 .PARAMETER RemoveLocks
     Wenn angegeben, werden alle vorhandenen Locks der Ressourcengruppe entfernt (z. B. vor Cleanup).
 
+.NOTES
+    Benötigte PowerShell-Module: Az.Accounts, Az.Resources
+    Benötigte RBAC-Rolle: Owner oder User Access Administrator (für Locks)
+    Kompatibel mit Set-StrictMode -Version Latest.
+
 .EXAMPLE
     .\Set-SkayaResourceLocks.ps1 -ResourceGroupName "az104-rg2" -LockName "rg-lock" -LockLevel "CanNotDelete"
 
 .EXAMPLE
-    .\Set-SkayaResourceLocks.ps1 -ResourceGroupName "az104-rg2" -RemoveLocks
+    .\Set-SkayaResourceLocks.ps1 -ResourceGroupName "az104-rg2" -RemoveLocks -WhatIf
 #>
 
 [CmdletBinding(SupportsShouldProcess = $true)]
@@ -47,42 +52,47 @@ param (
     [switch]$RemoveLocks
 )
 
+Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# Azure-Kontext prüfen (nur falls keine aktive Cloud-Shell-/Terminal-Sitzung besteht)
+# 1. Azure-Kontext prüfen (nur falls keine aktive Cloud-Shell-/Terminal-Sitzung besteht)
 $azContext = Get-AzContext
 if (-not $azContext) {
     Write-Warning "Keine aktive Azure-Sitzung gefunden. Starte Connect-AzAccount..."
     Connect-AzAccount | Out-Null
 }
 
-# Existenz der Ressourcengruppe prüfen
+# 2. Existenz der Ressourcengruppe prüfen
 $rg = Get-AzResourceGroup -Name $ResourceGroupName -ErrorAction SilentlyContinue
 if (-not $rg) {
-    Write-Error "Ressourcengruppe '$ResourceGroupName' wurde im aktuellen Abonnement nicht gefunden."
-    exit 1
+    throw "Ressourcengruppe '$ResourceGroupName' wurde im aktuellen Abonnement nicht gefunden."
 }
 
+# 3. Resource Locks verwalten (Entfernen oder Idempotent anlegen)
 if ($RemoveLocks) {
     Write-Host "Entferne alle Resource Locks auf Ressourcengruppe '$ResourceGroupName'..." -ForegroundColor Yellow
-    $existingLocks = Get-AzResourceLock -ResourceGroupName $ResourceGroupName
-    if ($existingLocks) {
+    $existingLocks = @(Get-AzResourceLock -ResourceGroupName $ResourceGroupName)
+
+    if ($existingLocks.Count -gt 0) {
         foreach ($lock in $existingLocks) {
             if ($PSCmdlet.ShouldProcess($lock.Name, "Remove-AzResourceLock")) {
                 Remove-AzResourceLock -LockId $lock.LockId -Force | Out-Null
                 Write-Host "  [OK] Lock '$($lock.Name)' entfernt." -ForegroundColor Green
             }
         }
-    } else {
+    }
+    else {
         Write-Host "  [INFO] Keine Locks auf '$ResourceGroupName' vorhanden." -ForegroundColor Cyan
     }
-} else {
+}
+else {
     Write-Host "Konfiguriere Resource Lock '$LockName' ($LockLevel) auf '$ResourceGroupName'..." -ForegroundColor Cyan
     $currentLock = Get-AzResourceLock -ResourceGroupName $ResourceGroupName -LockName $LockName -ErrorAction SilentlyContinue
 
     if ($currentLock) {
         Write-Host "  [INFO] Lock '$LockName' existiert bereits (Level: $($currentLock.Properties.level))." -ForegroundColor Yellow
-    } else {
+    }
+    else {
         if ($PSCmdlet.ShouldProcess($ResourceGroupName, "New-AzResourceLock ($LockLevel)")) {
             New-AzResourceLock `
                 -LockName $LockName `
@@ -95,17 +105,26 @@ if ($RemoveLocks) {
     }
 
     Write-Host "`nAktive Resource Locks auf '$ResourceGroupName':" -ForegroundColor Cyan
-    Get-AzResourceLock -ResourceGroupName $ResourceGroupName |
-        Select-Object Name, @{Name="Level"; Expression={$_.Properties.level}}, ResourceGroupName |
-        Format-Table -AutoSize
+    $activeLocks = @(Get-AzResourceLock -ResourceGroupName $ResourceGroupName)
+    if ($activeLocks.Count -gt 0) {
+        $activeLocks |
+            Select-Object Name, @{Name = "Level"; Expression = { $_.Properties.level } }, ResourceGroupName |
+            Format-Table -AutoSize
+    }
+    else {
+        Write-Host "  [INFO] Keine aktiven Locks gefunden." -ForegroundColor Yellow
+    }
 }
 
+# 4. Tag-Compliance-Audit durchführen
 Write-Host "Tag-Compliance-Audit für Tag '$TagName' in '$ResourceGroupName':" -ForegroundColor Cyan
-$taggedResources = Get-AzResource -ResourceGroupName $ResourceGroupName -TagName $TagName
-if ($taggedResources) {
+$taggedResources = @(Get-AzResource -ResourceGroupName $ResourceGroupName -TagName $TagName)
+
+if ($taggedResources.Count -gt 0) {
     $taggedResources |
-        Select-Object Name, ResourceType, @{Name=$TagName; Expression={$_.Tags[$TagName]}} |
+        Select-Object Name, ResourceType, @{Name = $TagName; Expression = { $_.Tags[$TagName] } } |
         Format-Table -AutoSize
-} else {
+}
+else {
     Write-Warning "Keine Ressourcen mit dem Tag '$TagName' in '$ResourceGroupName' gefunden."
 }
