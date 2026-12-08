@@ -94,6 +94,7 @@ Flache Unternehmensnetzwerke erleichtern die Ausbreitung von Angriffen (*Lateral
 
 ---
 
+
 ## 4. Beispiel für die Bereitstellung & Verifizierung
 
 ```bash
@@ -102,3 +103,21 @@ az deployment group create \
   --resource-group rg-skaya-dus-gobd \
   --template-file storage-gobd-worm.bicep \
   --parameters storageAccountName=skayagobdstor2026 wormRetentionDays=180
+```
+
+```powershell
+# 2. Netzwerk-, DNS- und Storage-Firewall-Verifizierung ausführen
+.\Test-SkayaNetworkConnectivity.ps1 `
+  -DnsHostname "www.skaya-it.com" `
+  -AzureDnsNameServer "ns1-09.azure-dns.com" `
+  -TargetVmPrivateIp "10.0.0.4" `
+  -StorageAccountName "skayagobdstor2026"
+```
+
+---
+
+## 5. Lab- vs. Produktionsumgebung (Transparenz)
+
+* **Regionen & DSGVO:** Die Lab-Übungen liefen in `East US` und `Central US` (Sandbox-Kontingente). Produktiv nutzt die SKAYA-IT GmbH ausschließlich das deutsche Regionenpaar **`germanywestcentral` (Frankfurt)** als Primärregion und **`germanynorth` (Berlin)** für Geo-Redundanz (`RA-GRS`) und Azure Site Recovery.
+* **WORM-Sperrstatus (`Unlocked` vs. `Locked`):** Im Lab blieb die 180-Tage-Richtlinie im Zustand `Unlocked`, damit die Sandbox bereinigt werden konnte. Für rechtskonforme GoBD-Archivierung wird die Policy produktiv nach der Erstprüfung unwiderruflich auf **`Locked`** gesetzt (inkl. gesetzlicher Fristen von 6 bis 10 Jahren).
+* **Service Endpoints vs. Private Endpoints:** Im Lab wurde der Speicher über VNet Service Endpoints abgesichert (`HTTP 403` von außen). In der Produktivumgebung wird dies durch **Azure Private Endpoints** (private IP im VNet + Private DNS Zone `privatelink.blob.core.windows.net`) ergänzt, um öffentlichen Endpunktverkehr vollständig zu eliminieren.
