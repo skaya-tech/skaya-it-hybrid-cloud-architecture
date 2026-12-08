@@ -1,0 +1,75 @@
+// ============================================================================
+// SKAYA-IT GmbH - Azure Monitor & Log Analytics KQL-Abfragesammlung
+// Modul: 04-network-and-gobd-resilience (Referenz: AZ-104 Lab 10 & Lab 11)
+// Zweck: Überwachung kritischer VM-Löschvorgänge, Agent-Verfügbarkeit,
+//        CPU-Auslastung (VM Insights) sowie Backup-Job-Status.
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. VM-Verfügbarkeit prüfen (Heartbeat-Zählung je Server)
+// Referenz: Lab 11, Task 6
+// ----------------------------------------------------------------------------
+Heartbeat
+| summarize
+    HeartbeatCount = count(),
+    LastHeartbeat  = max(TimeGenerated)
+    by Computer
+| sort by LastHeartbeat desc
+
+
+// ----------------------------------------------------------------------------
+// 2. CPU-Auslastung über VM Insights (Zeitreihendiagramm im 5-Minuten-Intervall)
+// Referenz: Lab 11, Task 6 (Screenshot 11)
+// ----------------------------------------------------------------------------
+InsightsMetrics
+| where TimeGenerated > ago(1h)
+| where Name == "UtilizationPercentage"
+| summarize AvgCPU = avg(Val) by bin(TimeGenerated, 5m), Computer
+| render timechart
+
+
+// ----------------------------------------------------------------------------
+// 3. Kritische Infrastrukturänderungen: Gelöschte VMs im Activity Log prüfen
+// Referenz: Lab 11, Task 2 & Task 4 (Alert Rule: "VM was deleted")
+// ----------------------------------------------------------------------------
+AzureActivity
+| where TimeGenerated > ago(24h)
+| where OperationNameValue =~ "Microsoft.Compute/virtualMachines/delete"
+| project
+    TimeGenerated,
+    Caller,
+    ActivityStatusValue,
+    ResourceGroup,
+    Resource = tostring(split(_ResourceId, "/")[-1]),
+    CorrelationId
+| sort by TimeGenerated desc
+
+
+// ----------------------------------------------------------------------------
+// 4. Azure Backup & Site Recovery Job-Überwachung (Diagnostic Logs)
+// Referenz: Lab 10, Task 4 (Recovery Services Vault Diagnoseprotokolle)
+// ----------------------------------------------------------------------------
+AddonAzureBackupJobs
+| where TimeGenerated > ago(7d)
+| project
+    TimeGenerated,
+    JobOperation,
+    JobStatus,
+    BackupItemUniqueId,
+    DurationInSecs
+| sort by TimeGenerated desc
+
+
+// ----------------------------------------------------------------------------
+// 5. Referenz: Alert Processing Rule für geplante Wartungsfenster (Azure CLI)
+// Referenz: Lab 11, Task 5 (Rule Name: "Planned Maintenance", 22:00 - 07:00)
+// ----------------------------------------------------------------------------
+// az monitor alert-processing-rule create \
+//   --resource-group az104-rg11 \
+//   --name "Planned Maintenance" \
+//   --rule-type RemoveAllActionGroups \
+//   --scopes "/subscriptions/<SUBSCRIPTION_ID>" \
+//   --schedule-start-datetime "2026-12-08 22:00:00" \
+//   --schedule-end-datetime "2026-12-09 07:00:00" \
+//   --schedule-time-zone "W. Europe Standard Time" \
+//   --description "Suppress notifications during planned maintenance."
